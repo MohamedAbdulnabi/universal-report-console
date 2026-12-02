@@ -1,0 +1,39 @@
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --text: #1b2333;
+  --muted: #5d6a82;
+  --border: #d7deec;
+  --accent: #2f5d8c;
+  --accent-text: #ffffff;
+  --head: #eaf0f9;
+  --alert-bg: #fdecec;
+  --alert-text: #8a1c1c;
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #0f1522;
+  --surface: #172033;
+  --text: #e6ebf5;
+  --muted: #9aa8c2;
+  --border: #2a3652;
+  --accent: #6aa3dd;
+  --accent-text: #0f1522;
+  --head: #1f2a42;
+  --alert-bg: #3a1a1a;
+  --alert-text: #ffb4b4;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}

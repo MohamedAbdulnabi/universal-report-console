@@ -1,0 +1,146 @@
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <h1>{{ t('title') }}</h1>
+      <p class="subtitle">{{ t('subtitle') }}</p>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="ghost" (click)="dark.set(!dark())" [attr.aria-pressed]="dark()">
+        {{ t('darkMode') }}
+      </button>
+      <button type="button" class="ghost" (click)="toggleLang()">{{ t('language') }}</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert" role="alert">{{ t('error') }} {{ error() }}</div>
+  }
+
+  <main class="layout">
+    <aside class="panel controls">
+      <label class="field">
+        <span>{{ t('report') }}</span>
+        <select [value]="selectedKey()" (change)="selectReport(valueOf($event))">
+          <option value="">—</option>
+          @for (r of reports(); track r.key) {
+            <option [value]="r.key" [selected]="r.key === selectedKey()">{{ r.title }}</option>
+          }
+        </select>
+      </label>
+
+      @if (selectedKey()) {
+        <section aria-labelledby="filters-title">
+          <h2 id="filters-title">{{ t('filters') }}</h2>
+          @for (f of filterFields(); track f.key) {
+            <label class="field">
+              <span>{{ f.title }}</span>
+              @switch (f.kind) {
+                @case ('Choice') {
+                  <select [value]="filterValue(f.key)" (change)="setFilter(f.key, valueOf($event))">
+                    <option value="">{{ t('anyValue') }}</option>
+                    @for (o of f.options; track o) {
+                      <option [value]="o">{{ o }}</option>
+                    }
+                  </select>
+                }
+                @case ('Boolean') {
+                  <select [value]="filterValue(f.key)" (change)="setFilter(f.key, valueOf($event))">
+                    <option value="">{{ t('anyValue') }}</option>
+                    <option value="true">{{ t('yes') }}</option>
+                    <option value="false">{{ t('no') }}</option>
+                  </select>
+                }
+                @case ('Date') {
+                  <input type="date" [value]="filterValue(f.key)" (input)="setFilter(f.key, valueOf($event))" />
+                }
+                @case ('Number') {
+                  <input type="number" [value]="filterValue(f.key)" (input)="setFilter(f.key, valueOf($event))" />
+                }
+                @default {
+                  <input type="text" [value]="filterValue(f.key)" (input)="setFilter(f.key, valueOf($event))" />
+                }
+              }
+            </label>
+          }
+        </section>
+
+        <section aria-labelledby="columns-title">
+          <h2 id="columns-title">{{ t('columns') }}</h2>
+          <label class="check">
+            <input type="checkbox" [checked]="allColumnsSelected()" (change)="toggleAllColumns(checkedOf($event))" />
+            <span>{{ t('all') }}</span>
+          </label>
+          @for (c of columns(); track c.key) {
+            <label class="check">
+              <input type="checkbox" [checked]="selectedColumns().has(c.key)" (change)="toggleColumn(c.key, checkedOf($event))" />
+              <span>{{ c.title }}</span>
+            </label>
+          }
+        </section>
+
+        <section class="admin">
+          <label class="check">
+            <input type="checkbox" [checked]="admin()" (change)="admin.set(checkedOf($event))" />
+            <span>{{ t('admin') }}</span>
+          </label>
+          <p class="hint">{{ t('adminHint') }}</p>
+        </section>
+
+        <div class="buttons">
+          <button type="button" class="primary" (click)="run()" [disabled]="loading()">{{ t('run') }}</button>
+          <button type="button" class="ghost" (click)="resetFilters()">{{ t('reset') }}</button>
+        </div>
+      }
+    </aside>
+
+    <section class="panel results" aria-live="polite">
+      @if (loading()) {
+        <p class="status">{{ t('loading') }}</p>
+      } @else if (table(); as tbl) {
+        <div class="results-head">
+          <div>
+            <h2>{{ tbl.title }}</h2>
+            <p class="meta">
+              @if (tbl.truncated) {
+                {{ t('showing') }} {{ tbl.rows.length }} {{ t('of') }} {{ tbl.totalRows }} {{ t('rows') }}
+              } @else {
+                {{ tbl.totalRows }} {{ t('rows') }}
+              }
+            </p>
+          </div>
+          <div class="buttons">
+            <button type="button" class="ghost" (click)="download('csv')">{{ t('exportCsv') }}</button>
+            <button type="button" class="ghost" (click)="download('html')">{{ t('exportHtml') }}</button>
+          </div>
+        </div>
+
+        @if (tbl.rows.length === 0) {
+          <p class="status">{{ t('empty') }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  @for (c of tbl.columns; track c.key) {
+                    <th scope="col" [class.num]="c.kind === 'Number'">{{ c.title }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of tbl.rows; track $index) {
+                  <tr>
+                    @for (c of tbl.columns; track c.key; let i = $index) {
+                      <td [class.num]="c.kind === 'Number'">{{ cell(row[i], c.kind) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else {
+        <p class="status">{{ t('pickReport') }}</p>
+      }
+    </section>
+  </main>
+</div>
